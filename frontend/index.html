@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Satellite Intelligence Platform</title>
+<meta name="description" content="Multitemporal satellite image analysis: land cover segmentation, change detection, edge detection, medical imaging, and AI analysis."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+
+<!-- ─── HEADER ─── -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">🛰️</span>
+      <div>
+        <span class="logo-text">SatelliteIQ</span>
+        <span class="logo-sub">Multitemporal Intelligence Platform</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div id="model-status" class="status-chips">
+        <span class="chip loading">Loading models…</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ─── NAV TABS ─── -->
+<nav class="tabs-nav">
+  <button class="tab-btn active" data-tab="land-cover">🗺️ Land Cover</button>
+  <button class="tab-btn" data-tab="change">🔄 Change Detection</button>
+  <button class="tab-btn" data-tab="edges">📐 Edge Detection</button>
+  <button class="tab-btn" data-tab="proposals">🔍 Object Proposals</button>
+  <button class="tab-btn" data-tab="interactive">✏️ Interactive Edit</button>
+  <button class="tab-btn" data-tab="medical">🩺 Medical Imaging</button>
+  <button class="tab-btn" data-tab="ai">🤖 AI Analysis</button>
+  <button class="tab-btn" data-tab="batch">📦 Batch</button>
+</nav>
+
+<!-- ─── MAIN CONTENT ─── -->
+<main class="main">
+
+  <!-- ── LAND COVER ── -->
+  <section id="tab-land-cover" class="tab-panel active">
+    <div class="panel-header">
+      <h2>Land Cover Segmentation</h2>
+      <p>Multi-class satellite segmentation detecting roads, buildings, dense/sparse vegetation, and bare soil using U-Net.</p>
+    </div>
+    <div class="two-col">
+      <div class="card upload-card" id="lc-drop">
+        <div class="drop-icon">🛰️</div>
+        <p class="drop-label">Drop satellite image or click to upload</p>
+        <input type="file" id="lc-file" accept="image/*" hidden/>
+        <img id="lc-preview" class="preview-img hidden" alt="preview"/>
+        <div class="controls">
+          <label>Threshold <span id="lc-thresh-val">0.50</span>
+            <input type="range" id="lc-thresh" min="0" max="1" step="0.01" value="0.5"/>
+          </label>
+          <label>Overlay Alpha <span id="lc-alpha-val">0.60</span>
+            <input type="range" id="lc-alpha" min="0" max="1" step="0.01" value="0.6"/>
+          </label>
+          <button class="btn-primary" id="lc-run">▶ Analyse</button>
+        </div>
+      </div>
+      <div class="card results-card">
+        <div id="lc-spinner" class="spinner hidden"></div>
+        <div id="lc-results" class="results-grid hidden">
+          <div class="result-item">
+            <span class="result-label">Colour Overlay</span>
+            <img id="lc-overlay" alt="overlay" class="result-img"/>
+            <a id="lc-overlay-dl" class="dl-btn" download="land_cover_overlay.png">⬇ Download</a>
+          </div>
+          <div class="result-item">
+            <span class="result-label">Activation Heatmap</span>
+            <img id="lc-heatmap" alt="heatmap" class="result-img"/>
+            <a id="lc-heatmap-dl" class="dl-btn" download="land_cover_heatmap.png">⬇ Download</a>
+          </div>
+          <div class="result-item">
+            <span class="result-label">Binary Mask</span>
+            <img id="lc-binary" alt="binary" class="result-img"/>
+          </div>
+        </div>
+        <div id="lc-coverage" class="coverage-chart hidden">
+          <h4>Land Cover Distribution</h4>
+          <div id="lc-bars"></div>
+        </div>
+      </div>
+    </div>
+    <div class="legend">
+      <span class="leg-item"><span class="leg-color" style="background:#f0f0ff"></span>Roads</span>
+      <span class="leg-item"><span class="leg-color" style="background:#dc3c3c"></span>Buildings</span>
+      <span class="leg-item"><span class="leg-color" style="background:#228b22"></span>Dense Vegetation</span>
+      <span class="leg-item"><span class="leg-color" style="background:#90ee50"></span>Sparse Vegetation</span>
+      <span class="leg-item"><span class="leg-color" style="background:#1e64c8"></span>Bare Soil / Water</span>
+    </div>
+  </section>
+
+  <!-- ── CHANGE DETECTION ── -->
+  <section id="tab-change" class="tab-panel">
+    <div class="panel-header">
+      <h2>Bi-Temporal Change Detection</h2>
+      <p>Upload a before &amp; after satellite image pair. SAM_CD detects roads built, buildings demolished, trees cleared, and more.</p>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <p class="card-subtitle">Before Image (earlier)</p>
+        <div class="drop-zone" id="cd-before-drop">
+          <span>📅 Drop earlier image</span>
+          <input type="file" id="cd-before-file" accept="image/*" hidden/>
+          <img id="cd-before-preview" class="preview-img hidden" alt="before"/>
+        </div>
+        <p class="card-subtitle" style="margin-top:1rem">After Image (later)</p>
+        <div class="drop-zone" id="cd-after-drop">
+          <span>📅 Drop later image</span>
+          <input type="file" id="cd-after-file" accept="image/*" hidden/>
+          <img id="cd-after-preview" class="preview-img hidden" alt="after"/>
+        </div>
+        <div class="controls">
+          <label>Change Threshold <span id="cd-thresh-val">0.50</span>
+            <input type="range" id="cd-thresh" min="0" max="1" step="0.01" value="0.5"/>
+          </label>
+          <button class="btn-primary" id="cd-run">🔄 Detect Changes</button>
+        </div>
+      </div>
+      <div class="card">
+        <div id="cd-spinner" class="spinner hidden"></div>
+        <div id="cd-results" class="hidden">
+          <div class="slider-wrapper">
+            <div class="compare-label">← Before &nbsp;|&nbsp; After →</div>
+            <div class="compare-container" id="cd-compare">
+              <img id="cd-img-before" class="compare-img" alt="before"/>
+              <div class="compare-overlay">
+                <img id="cd-img-after" class="compare-img" alt="after"/>
+              </div>
+              <div class="compare-handle" id="cd-handle"></div>
+            </div>
+          </div>
+          <div class="result-row">
+            <div class="result-item">
+              <span class="result-label">Change Heatmap</span>
+              <img id="cd-heatmap" class="result-img" alt="heatmap"/>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Change Overlay</span>
+              <img id="cd-overlay" class="result-img" alt="overlay"/>
+              <a id="cd-overlay-dl" class="dl-btn" download="change_detection.png">⬇ Download</a>
+            </div>
+          </div>
+          <div id="cd-stats" class="stats-box"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── EDGE DETECTION ── -->
+  <section id="tab-edges" class="tab-panel">
+    <div class="panel-header">
+      <h2>Edge Detection</h2>
+      <p>Pixel-level boundary extraction using Canny + Sobel. Ideal for building outlines, road edges, crop field boundaries.</p>
+    </div>
+    <div class="two-col">
+      <div class="card upload-card" id="ed-drop">
+        <div class="drop-icon">📐</div>
+        <p class="drop-label">Drop image or click</p>
+        <input type="file" id="ed-file" accept="image/*" hidden/>
+        <img id="ed-preview" class="preview-img hidden" alt="preview"/>
+        <button class="btn-primary" id="ed-run">▶ Detect Edges</button>
+      </div>
+      <div class="card">
+        <div id="ed-spinner" class="spinner hidden"></div>
+        <div id="ed-results" class="results-grid hidden">
+          <div class="result-item">
+            <span class="result-label">Edge Map</span>
+            <img id="ed-edges" class="result-img" alt="edges"/>
+            <a id="ed-edges-dl" class="dl-btn" download="edges.png">⬇ Download</a>
+          </div>
+          <div class="result-item">
+            <span class="result-label">Edge Overlay</span>
+            <img id="ed-overlay" class="result-img" alt="overlay"/>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── OBJECT PROPOSALS ── -->
+  <section id="tab-proposals" class="tab-panel">
+    <div class="panel-header">
+      <h2>Object Proposals</h2>
+      <p>FastSAM automatically identifies all candidate object regions — no human input required.</p>
+    </div>
+    <div class="two-col">
+      <div class="card upload-card" id="op-drop">
+        <div class="drop-icon">🔍</div>
+        <p class="drop-label">Drop image or click</p>
+        <input type="file" id="op-file" accept="image/*" hidden/>
+        <img id="op-preview" class="preview-img hidden" alt="preview"/>
+        <div class="controls">
+          <label>Confidence <span id="op-conf-val">0.35</span>
+            <input type="range" id="op-conf" min="0.1" max="0.9" step="0.05" value="0.35"/>
+          </label>
+          <button class="btn-primary" id="op-run">▶ Find Objects</button>
+        </div>
+      </div>
+      <div class="card">
+        <div id="op-spinner" class="spinner hidden"></div>
+        <div id="op-results" class="hidden">
+          <div class="result-item">
+            <span class="result-label">Annotated (<span id="op-count">0</span> proposals)</span>
+            <img id="op-annotated" class="result-img" alt="proposals"/>
+            <a id="op-dl" class="dl-btn" download="proposals.png">⬇ Download</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── INTERACTIVE EDIT ── -->
+  <section id="tab-interactive" class="tab-panel">
+    <div class="panel-header">
+      <h2>Interactive Segmentation</h2>
+      <p>Click anywhere on the image to isolate the object at that location using FastSAM prompts.</p>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <p class="card-subtitle">Click on the image to select an object</p>
+        <div class="canvas-container">
+          <input type="file" id="ie-file" accept="image/*" hidden/>
+          <div id="ie-drop" class="drop-zone" style="min-height:200px">
+            <span>🖱️ Drop image or click to load, then click to segment</span>
+          </div>
+          <canvas id="ie-canvas" class="hidden" style="cursor:crosshair;max-width:100%"></canvas>
+        </div>
+        <button class="btn-secondary" id="ie-reset" style="margin-top:0.5rem">↺ Reset</button>
+      </div>
+      <div class="card">
+        <div id="ie-spinner" class="spinner hidden"></div>
+        <div id="ie-results" class="results-grid hidden">
+          <div class="result-item">
+            <span class="result-label">Segmented Object</span>
+            <img id="ie-overlay" class="result-img" alt="overlay"/>
+            <a id="ie-overlay-dl" class="dl-btn" download="segmented.png">⬇ Download</a>
+          </div>
+          <div class="result-item">
+            <span class="result-label">Isolated</span>
+            <img id="ie-isolated" class="result-img" alt="isolated"/>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── MEDICAL IMAGING ── -->
+  <section id="tab-medical" class="tab-panel">
+    <div class="panel-header">
+      <h2>Medical Imaging</h2>
+      <p>CLAHE-enhanced segmentation for MRI, CT, and microscopy images. Delineates organs (green) and lesions (red).</p>
+    </div>
+    <div class="two-col">
+      <div class="card upload-card" id="med-drop">
+        <div class="drop-icon">🩺</div>
+        <p class="drop-label">Drop medical scan or click</p>
+        <input type="file" id="med-file" accept="image/*" hidden/>
+        <img id="med-preview" class="preview-img hidden" alt="preview"/>
+        <button class="btn-primary" id="med-run">▶ Segment</button>
+      </div>
+      <div class="card">
+        <div id="med-spinner" class="spinner hidden"></div>
+        <div id="med-results" class="hidden">
+          <div class="results-grid">
+            <div class="result-item">
+              <span class="result-label">CLAHE Enhanced</span>
+              <img id="med-enhanced" class="result-img" alt="enhanced"/>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Segmentation Overlay</span>
+              <img id="med-overlay" class="result-img" alt="overlay"/>
+              <a id="med-dl" class="dl-btn" download="medical_seg.png">⬇ Download</a>
+            </div>
+          </div>
+          <div id="med-stats" class="stats-box"></div>
+        </div>
+      </div>
+    </div>
+    <div class="legend">
+      <span class="leg-item"><span class="leg-color" style="background:#dc3232"></span>Lesion / Tumor</span>
+      <span class="leg-item"><span class="leg-color" style="background:#32c850"></span>Organ</span>
+      <span class="leg-item"><span class="leg-color" style="background:#141420"></span>Background</span>
+    </div>
+  </section>
+
+  <!-- ── AI ANALYSIS ── -->
+  <section id="tab-ai" class="tab-panel">
+    <div class="panel-header">
+      <h2>AI Intelligence Analysis</h2>
+      <p>Gemini 1.5 Flash deep-dive analysis. Upload an image and choose the analysis focus.</p>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="drop-zone" id="ai-drop">
+          <span>🤖 Drop image</span>
+          <input type="file" id="ai-file" accept="image/*" hidden/>
+          <img id="ai-preview" class="preview-img hidden" alt="preview"/>
+        </div>
+        <div class="controls">
+          <label>Analysis Type
+            <select id="ai-type">
+              <option value="general">General Analysis</option>
+              <option value="road_network">Road Network</option>
+              <option value="change_detection">Change Detection</option>
+              <option value="environmental">Environmental</option>
+              <option value="infrastructure">Infrastructure</option>
+              <option value="medical">Medical</option>
+            </select>
+          </label>
+          <label>Custom Prompt (optional)
+            <textarea id="ai-prompt" placeholder="Or type your own analysis prompt…" rows="3"></textarea>
+          </label>
+          <button class="btn-primary" id="ai-run">🤖 Analyse</button>
+        </div>
+      </div>
+      <div class="card">
+        <div id="ai-spinner" class="spinner hidden"></div>
+        <div id="ai-results" class="hidden">
+          <div class="ai-response-box" id="ai-text"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── BATCH ── -->
+  <section id="tab-batch" class="tab-panel">
+    <div class="panel-header">
+      <h2>Batch Processing</h2>
+      <p>Process multiple images at once and download a ZIP of all results.</p>
+    </div>
+    <div class="card" style="max-width:680px;margin:0 auto">
+      <div class="drop-zone" id="batch-drop" style="min-height:120px">
+        <span>📦 Drop multiple images here</span>
+        <input type="file" id="batch-files" accept="image/*" multiple hidden/>
+      </div>
+      <div id="batch-file-list" class="file-list"></div>
+      <div class="controls">
+        <label>Processing Mode
+          <select id="batch-mode">
+            <option value="segment">Land Cover Segmentation</option>
+            <option value="edges">Edge Detection</option>
+            <option value="multiscale">Multi-Scale Segmentation</option>
+          </select>
+        </label>
+        <label>Threshold <span id="batch-thresh-val">0.50</span>
+          <input type="range" id="batch-thresh" min="0" max="1" step="0.01" value="0.5"/>
+        </label>
+        <button class="btn-primary" id="batch-run">📦 Process &amp; Download ZIP</button>
+      </div>
+      <div id="batch-spinner" class="spinner hidden"></div>
+      <div id="batch-progress" class="hidden">
+        <div class="progress-bar"><div id="batch-bar" class="progress-fill"></div></div>
+        <p id="batch-status-text">Processing…</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ─── FOOTER ─── -->
+<footer class="footer">
+  <span>🛰️ SatelliteIQ — Multitemporal Satellite Intelligence Platform</span>
+  <span>Powered by U-Net · SAM_CD · FastSAM · Gemini AI</span>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

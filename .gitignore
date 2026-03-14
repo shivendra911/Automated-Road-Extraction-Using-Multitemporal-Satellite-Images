@@ -1,0 +1,82 @@
+# ─── Python ───────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+*.spec
+
+# ─── Virtual Environments ─────────────
+.venv/
+venv/
+env/
+ENV/
+
+# ─── Jupyter ──────────────────────────
+.ipynb_checkpoints/
+*.ipynb
+
+# ─── Model Weights (large binary files) ──────────────
+# Add your weight files here — do NOT commit them to git.
+# Share via Google Drive / Hugging Face / DVC instead.
+*.h5
+*.pth
+*.pt
+*.onnx
+*.pb
+*.tflite
+*.ckpt
+*.weights
+
+# ─── Secrets / API Keys ───────────────
+gemini_config.py
+secrets.toml
+st.secrets
+.env
+.env.*
+*.secret
+
+# ─── OS / Editor ──────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/settings.json
+*.swp
+*.swo
+
+# ─── Logs & Temp ──────────────────────
+*.log
+*.tmp
+*.temp
+tmp/
+temp/
+logs/
+
+# ─── Junk / scratch files ─────────────
+ls*.txt
+LS*.TXT
+*dump*.txt
+*cp.txt
+fls.txt
+
+# ─── Data / Outputs ───────────────────
+batch_results/
+data/raw/
+output/
+results/
+
+# ─── Docker ───────────────────────────
+# Keep Dockerfile and docker-compose.yml in git
+# Ignore build cache
+.docker/
+
+# ─── Coverage / Testing ───────────────
+.coverage
+htmlcov/
+.pytest_cache/
+STUDY_NOTES.md

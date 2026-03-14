@@ -1,0 +1,15 @@
+streamlit
+tensorflow
+torch
+torchvision
+Pillow
+numpy<2.0
+opencv-python
+folium
+streamlit-folium
+streamlit-drawable-canvas
+matplotlib
+plotly
+scikit-learn==1.3.2
+fpdf2
+google-generativeai

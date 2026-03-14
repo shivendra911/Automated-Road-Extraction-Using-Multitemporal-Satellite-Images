@@ -1,0 +1,26 @@
+version: "3.9"
+
+services:
+  app:
+    build: .
+    container_name: satellite_iq
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+    volumes:
+      # Model weight files (not baked into image for size)
+      - ./firstunet.h5:/app/firstunet.h5:ro
+      - ./Ssecond.pth:/app/Ssecond.pth:ro
+      - ./FastSAM-x.pt:/app/FastSAM-x.pt:ro
+      - ./gemini_config.py:/app/gemini_config.py:ro
+      # SAM-CD sub-project
+      - ./SAM-CD:/app/SAM-CD:ro
+      - ./models:/app/models:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/models/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
