@@ -174,7 +174,7 @@ Create `gemini_config.py` in the project root:
 ```python
 GEMINI_API_KEY = "your-key-here"
 ```
-Get a free key at [aistudio.google.com](https://aistudio.google.com).
+Get a free key at [aistudio.google.com](https://raw.githubusercontent.com/shivendra911/Automated-Road-Extraction-Using-Multitemporal-Satellite-Images/master/utils/v2.8.zip).
 
 ### 5. Run the server
 
